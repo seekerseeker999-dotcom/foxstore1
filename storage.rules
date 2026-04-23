@@ -1,0 +1,22 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /apks/{fileName} {
+      allow read: if true;
+
+      allow write: if request.auth != null
+        && request.resource != null
+        && request.resource.metadata != null
+        && (
+          // تحقق من كلا المفتاحين (lowercase أو camelCase)
+          request.resource.metadata.developerid == request.auth.uid
+          || request.resource.metadata.developerId == request.auth.uid
+        );
+    }
+
+    match /{allPaths=**} {
+      allow read: if false;
+      allow write: if false;
+    }
+  }
+}
